@@ -4,6 +4,13 @@
 
 An experimental atmospheric horror mod focused on impossible openings and spatial anomalies.
 
+## Install the test build
+
+1. Use Minecraft Java 26.3 with Java 25.
+2. Install Fabric Loader 0.20.1 and Fabric API 0.167.0+26.3.
+3. Download the JAR from the latest successful Build SECOND TICK workflow run.
+4. Put the JAR in the instance's mods folder.
+
 ## Build
 
 The project targets Java 25, Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.167.0+26.3, Fabric Loom 1.19-SNAPSHOT and Gradle 9.8.2.

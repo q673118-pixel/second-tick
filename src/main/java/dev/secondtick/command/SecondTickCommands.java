@@ -51,7 +51,7 @@ public final class SecondTickCommands {
                                             return Command.SINGLE_SUCCESS;
                                         }))
                                 .then(Commands.literal("place")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                         .executes(context -> place(context, 8))
                                         .then(Commands.argument("distance", IntegerArgumentType.integer(2, 32))
                                                 .executes(context -> place(
@@ -59,7 +59,7 @@ public final class SecondTickCommands {
                                                         IntegerArgumentType.getInteger(context, "distance")
                                                 ))))
                                 .then(Commands.literal("spawn")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                         .then(Commands.literal("slippage")
                                                 .executes(context -> place(context, 8))
                                                 .then(Commands.argument("distance", IntegerArgumentType.integer(2, 32))
@@ -68,7 +68,7 @@ public final class SecondTickCommands {
                                                                 IntegerArgumentType.getInteger(context, "distance")
                                                         )))))
                                 .then(Commands.literal("remove")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                         .executes(SecondTickCommands::remove)))
                 )
         );

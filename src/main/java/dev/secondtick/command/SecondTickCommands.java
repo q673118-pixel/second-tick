@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import dev.secondtick.block.SlippageBlock;
+import dev.secondtick.block.entity.SlippageBlockEntity;
 import dev.secondtick.registry.ModBlocks;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
@@ -138,6 +139,14 @@ public final class SecondTickCommands {
 
         level.setBlock(lower, slippage, 3);
         level.setBlock(upper, slippage, 3);
+
+        if (level.getBlockEntity(lower) instanceof SlippageBlockEntity lowerEntity) {
+            lowerEntity.setOriginalState(lowerState);
+        }
+        if (level.getBlockEntity(upper) instanceof SlippageBlockEntity upperEntity) {
+            upperEntity.setOriginalState(upperState);
+        }
+
         level.sendParticles(ParticleTypes.PORTAL,
                 lower.getX() + 0.5, lower.getY() + 1.0, lower.getZ() + 0.5,
                 24, 0.18, 0.45, 0.18, 0.02);
@@ -170,16 +179,24 @@ public final class SecondTickCommands {
         if (level.getBlockState(hitPos.below()).is(ModBlocks.SLIPPAGE)) {
             lower = hitPos.below();
         }
-
         BlockPos upper = lower.above();
-        level.setBlock(lower, Blocks.AIR.defaultBlockState(), 3);
+
+        restoreOriginal(level, lower);
         if (level.getBlockState(upper).is(ModBlocks.SLIPPAGE)) {
-            level.setBlock(upper, Blocks.AIR.defaultBlockState(), 3);
+            restoreOriginal(level, upper);
         }
 
         level.playSound(null, lower, SoundEvents.AMETHYST_BLOCK_BREAK,
                 SoundSource.AMBIENT, 0.7F, 0.65F);
         source.sendSuccess(() -> Component.translatable("commands.secondtick.anomaly.removed"), false);
         return Command.SINGLE_SUCCESS;
+    }
+
+    private static void restoreOriginal(ServerLevel level, BlockPos pos) {
+        BlockState restored = Blocks.AIR.defaultBlockState();
+        if (level.getBlockEntity(pos) instanceof SlippageBlockEntity entity) {
+            restored = entity.getOriginalState();
+        }
+        level.setBlock(pos, restored, 3);
     }
 }

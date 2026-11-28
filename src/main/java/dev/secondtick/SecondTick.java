@@ -1,6 +1,7 @@
 package dev.secondtick;
 
 import dev.secondtick.command.SecondTickCommands;
+import dev.secondtick.registry.ModBlockEntities;
 import dev.secondtick.registry.ModBlocks;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -18,6 +19,7 @@ public final class SecondTick implements ModInitializer {
     @Override
     public void onInitialize() {
         ModBlocks.initialize();
+        ModBlockEntities.initialize();
         SecondTickCommands.register();
         LOGGER.info("SECOND TICK V0.1 initialized for Minecraft 26.3");
     }

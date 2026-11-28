@@ -10,7 +10,7 @@
   "screen.second_tick.notes_description": "TEST BUILD  /  CREATIVE WORLD RECOMMENDED",
   "screen.second_tick.note_one": "Slippage replaces a two-block section of wall.",
   "screen.second_tick.note_two": "The opening is narrow; its side frames remain solid.",
-  "screen.second_tick.footer": "PRESS O TO OPEN  /  ESC TO CLOSE",
+  "screen.second_tick.footer": "PRESS ] TO OPEN  /  ESC TO CLOSE",
   "screen.second_tick.anomalies": "Anomaly control",
   "screen.second_tick.settings": "Settings",
   "screen.second_tick.notes": "Field notes",

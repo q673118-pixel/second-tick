@@ -22,7 +22,7 @@
   "screen.second_tick.back": "Back",
   "screen.second_tick.ambience_on": "Distant sounds: ON",
   "screen.second_tick.ambience_off": "Distant sounds: OFF",
-  "commands.secondtick.help": "SECOND TICK V0.1 | /secondtick anomaly list | /secondtick anomaly place [distance] | /secondtick anomaly remove | /secondtick version",
+  "commands.secondtick.help": "SECOND TICK V0.1 | /secondtick anomaly list | /secondtick anomaly place [distance] | /secondtick anomaly spawn slippage [distance] | /secondtick anomaly remove | /secondtick version | /secondtick debug",
   "commands.secondtick.version": "SECOND TICK V0.1 — Minecraft 26.3",
   "commands.secondtick.anomaly.list": "Available anomalies: slippage (a narrow two-block-high passage through a solid wall).",
   "commands.secondtick.anomaly.no_surface": "No block surface found. Look directly at a wall.",
@@ -31,5 +31,7 @@
   "commands.secondtick.anomaly.placed": "Slippage created. Walk through the narrow opening.",
   "commands.secondtick.anomaly.no_target": "No block found in front of you.",
   "commands.secondtick.anomaly.not_found": "The targeted block is not a SECOND TICK slippage.",
-  "commands.secondtick.anomaly.removed": "Slippage removed. The opening remains; restore the wall manually if needed."
+  "commands.secondtick.anomaly.removed": "Slippage removed. The opening remains; restore the wall manually if needed.",
+  "commands.secondtick.debug.no_target": "DEBUG: no block is in the 16-block sight line.",
+  "commands.secondtick.debug.result": "DEBUG: target block %s at X=%s Y=%s Z=%s."
 }

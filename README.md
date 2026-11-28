@@ -33,9 +33,11 @@ Press **O** to open the SECOND TICK field interface.
 |---|---|
 | `/secondtick help` | Show command reference |
 | `/secondtick version` | Show version |
+| `/secondtick debug` | Show the block targeted by your crosshair |
 | `/secondtick anomaly list` | List implemented anomaly types |
 | `/secondtick anomaly place` | Create a slippage in the targeted wall |
 | `/secondtick anomaly place 16` | Use a 16-block raycast distance |
+| `/secondtick anomaly spawn slippage` | Explicitly spawn the slippage anomaly |
 | `/secondtick anomaly remove` | Remove the targeted slippage |
 
 ## Slippage
@@ -59,6 +61,8 @@ Implemented in this test build:
 - Fabric initialization for Minecraft 26.3.
 - Two-block-high slippage block with a narrow passable center.
 - Wall raycast placement and targeted removal commands.
+- Explicit `spawn slippage` command.
+- Debug command for crosshair target inspection.
 - In-game control interface opened with O.
 - Settings page and persistent ambient-sound toggle.
 - Rare distant ambient sound events.

@@ -11,6 +11,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,6 +39,8 @@ public final class SecondTickCommands {
                                     );
                                     return Command.SINGLE_SUCCESS;
                                 }))
+                        .then(Commands.literal("debug")
+                                .executes(SecondTickCommands::debug))
                         .then(Commands.literal("anomaly")
                                 .then(Commands.literal("list")
                                         .executes(context -> {
@@ -48,13 +51,24 @@ public final class SecondTickCommands {
                                             return Command.SINGLE_SUCCESS;
                                         }))
                                 .then(Commands.literal("place")
+                                        .requires(source -> source.hasPermission(2))
                                         .executes(context -> place(context, 8))
                                         .then(Commands.argument("distance", IntegerArgumentType.integer(2, 32))
                                                 .executes(context -> place(
                                                         context,
                                                         IntegerArgumentType.getInteger(context, "distance")
                                                 ))))
+                                .then(Commands.literal("spawn")
+                                        .requires(source -> source.hasPermission(2))
+                                        .then(Commands.literal("slippage")
+                                                .executes(context -> place(context, 8))
+                                                .then(Commands.argument("distance", IntegerArgumentType.integer(2, 32))
+                                                        .executes(context -> place(
+                                                                context,
+                                                                IntegerArgumentType.getInteger(context, "distance")
+                                                        )))))
                                 .then(Commands.literal("remove")
+                                        .requires(source -> source.hasPermission(2))
                                         .executes(SecondTickCommands::remove)))
                 )
         );
@@ -62,6 +76,27 @@ public final class SecondTickCommands {
 
     private static int help(CommandSourceStack source) {
         source.sendSuccess(() -> Component.translatable("commands.secondtick.help"), false);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int debug(CommandContext<CommandSourceStack> context)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayerOrException();
+        HitResult hit = player.pick(16.0, 0.0F, false);
+
+        if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) {
+            source.sendFailure(Component.translatable("commands.secondtick.debug.no_target"));
+            return 0;
+        }
+
+        BlockPos pos = blockHit.getBlockPos();
+        BlockState state = source.getLevel().getBlockState(pos);
+        String blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+        source.sendSuccess(() -> Component.translatable(
+                "commands.secondtick.debug.result",
+                blockId, pos.getX(), pos.getY(), pos.getZ()
+        ), false);
         return Command.SINGLE_SUCCESS;
     }
 

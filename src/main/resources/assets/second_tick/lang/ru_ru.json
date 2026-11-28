@@ -22,7 +22,7 @@
   "screen.second_tick.back": "Назад",
   "screen.second_tick.ambience_on": "Отдалённые звуки: ВКЛ",
   "screen.second_tick.ambience_off": "Отдалённые звуки: ВЫКЛ",
-  "commands.secondtick.help": "SECOND TICK V0.1 | /secondtick anomaly list | /secondtick anomaly place [дальность] | /secondtick anomaly remove | /secondtick version",
+  "commands.secondtick.help": "SECOND TICK V0.1 | /secondtick anomaly list | /secondtick anomaly place [дальность] | /secondtick anomaly spawn slippage [дальность] | /secondtick anomaly remove | /secondtick version | /secondtick debug",
   "commands.secondtick.version": "SECOND TICK V0.1 — Minecraft 26.3",
   "commands.secondtick.anomaly.list": "Доступные аномалии: slippage (узкий проход высотой два блока сквозь стену).",
   "commands.secondtick.anomaly.no_surface": "Поверхность не найдена. Посмотри прямо на стену.",
@@ -31,5 +31,7 @@
   "commands.secondtick.anomaly.placed": "Разрыв создан. Попробуй пройти через узкое отверстие.",
   "commands.secondtick.anomaly.no_target": "Перед тобой не найден блок.",
   "commands.secondtick.anomaly.not_found": "Выбранный блок не является разрывом SECOND TICK.",
-  "commands.secondtick.anomaly.removed": "Разрыв удалён. Отверстие осталось; при необходимости восстанови стену вручную."
+  "commands.secondtick.anomaly.removed": "Разрыв удалён. Отверстие осталось; при необходимости восстанови стену вручную.",
+  "commands.secondtick.debug.no_target": "ОТЛАДКА: в пределах 16 блоков нет выбранного блока.",
+  "commands.secondtick.debug.result": "ОТЛАДКА: блок %s на координатах X=%s Y=%s Z=%s."
 }

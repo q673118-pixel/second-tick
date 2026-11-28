@@ -2,12 +2,18 @@ package dev.secondtick.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.secondtick.SecondTick;
+import dev.secondtick.client.screen.SecondTickMainMenuScreen;
 import dev.secondtick.client.screen.SecondTickScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -28,6 +34,17 @@ public final class SecondTickClient implements ClientModInitializer {
                 InputConstants.KEY_O,
                 CATEGORY
         ));
+
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof TitleScreen) {
+                int width = 150;
+                Screens.getWidgets(screen).add(Button.builder(
+                                Component.translatable("menu.second_tick.open"),
+                                button -> client.gui.setScreen(new SecondTickMainMenuScreen(screen)))
+                        .bounds(10, 10, width, 22)
+                        .build());
+            }
+        });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openPanel.consumeClick()) {

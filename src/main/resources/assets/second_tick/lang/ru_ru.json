@@ -1,0 +1,13 @@
+{
+  "block.second_tick.slippage": "Разрыв",
+  "commands.secondtick.help": "SECOND TICK V0.1 | /secondtick anomaly list | /secondtick anomaly place [дальность] | /secondtick anomaly remove | /secondtick version",
+  "commands.secondtick.version": "SECOND TICK V0.1 — Minecraft 26.3",
+  "commands.secondtick.anomaly.list": "Доступные аномалии: slippage (вертикальный проход высотой два блока через сплошную поверхность).",
+  "commands.secondtick.anomaly.no_surface": "Поверхность не найдена. Посмотри прямо на стену.",
+  "commands.secondtick.anomaly.vertical_surface": "Посмотри на вертикальную стену, а не на пол или потолок.",
+  "commands.secondtick.anomaly.invalid_surface": "Целевой блок и блок над ним должны быть сплошными.",
+  "commands.secondtick.anomaly.placed": "Разрыв создан. Два блока стены заменены проходимой аномалией.",
+  "commands.secondtick.anomaly.no_target": "Перед тобой не найден блок.",
+  "commands.secondtick.anomaly.not_found": "Выбранный блок не является разрывом SECOND TICK.",
+  "commands.secondtick.anomaly.removed": "Разрыв удалён. Отверстие осталось; при необходимости восстанови стену вручную."
+}

@@ -1,0 +1,13 @@
+{
+  "block.second_tick.slippage": "Slippage",
+  "commands.secondtick.help": "SECOND TICK V0.1 | /secondtick anomaly list | /secondtick anomaly place [distance] | /secondtick anomaly remove | /secondtick version",
+  "commands.secondtick.version": "SECOND TICK V0.1 — Minecraft 26.3",
+  "commands.secondtick.anomaly.list": "Available anomalies: slippage (a two-block vertical passage through a solid surface).",
+  "commands.secondtick.anomaly.no_surface": "No block surface found. Look directly at a wall.",
+  "commands.secondtick.anomaly.vertical_surface": "Look at a vertical wall, not the floor or ceiling.",
+  "commands.secondtick.anomaly.invalid_surface": "The target and the block above it must both be solid.",
+  "commands.secondtick.anomaly.placed": "Slippage created. The two replaced wall blocks are now passable.",
+  "commands.secondtick.anomaly.no_target": "No block found in front of you.",
+  "commands.secondtick.anomaly.not_found": "The targeted block is not a SECOND TICK slippage.",
+  "commands.secondtick.anomaly.removed": "Slippage removed. The opening remains; restore the wall manually if needed."
+}

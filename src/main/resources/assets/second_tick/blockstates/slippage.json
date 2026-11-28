@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "second_tick:block/slippage",
+      "y": 90
+    },
+    "axis=z": {
+      "model": "second_tick:block/slippage"
+    }
+  }
+}

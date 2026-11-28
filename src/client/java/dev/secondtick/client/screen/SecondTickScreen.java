@@ -1,6 +1,7 @@
 package dev.secondtick.client.screen;
 
 import dev.secondtick.client.ClientPreferences;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -22,6 +23,9 @@ public final class SecondTickScreen extends Screen {
 
     @Override
     protected void init() {
+        ScreenEvents.afterBackground(this).register((screen, graphics, mouseX, mouseY, tickProgress) ->
+                drawPanel(graphics));
+
         int center = this.width / 2;
         int buttonWidth = Math.min(230, this.width - 36);
         int left = center - buttonWidth / 2;
@@ -78,9 +82,7 @@ public final class SecondTickScreen extends Screen {
         }
     }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    private void drawPanel(GuiGraphicsExtractor graphics) {
         graphics.fill(0, 0, this.width, this.height, 0xB9080A0E);
 
         int panelWidth = Math.min(330, this.width - 20);

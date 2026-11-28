@@ -3,7 +3,7 @@
   "id": "second_tick",
   "version": "${version}",
   "name": "SECOND TICK",
-  "description": "An experimental atmospheric horror mod for Minecraft 26.3.",
+  "description": "An atmospheric horror mod about impossible passages and spatial anomalies.",
   "authors": ["q673118-pixel"],
   "contact": {
     "sources": "https://github.com/q673118-pixel/second-tick"
@@ -11,7 +11,8 @@
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.secondtick.SecondTick"]
+    "main": ["dev.secondtick.SecondTick"],
+    "client": ["dev.secondtick.client.SecondTickClient"]
   },
   "depends": {
     "fabricloader": ">=0.20.1",

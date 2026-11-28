@@ -19,7 +19,6 @@ public final class ModBlocks {
             new SlippageBlock(
                     BlockBehaviour.Properties.of()
                             .setId(SLIPPAGE_KEY)
-                            .noCollision()
                             .noOcclusion()
                             .strength(0.0F)
             )

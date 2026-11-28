@@ -1,53 +1,68 @@
 # SECOND TICK
 
-**Minecraft Java 26.3 · Fabric · V0.1**
+**Minecraft Java 26.3 · Fabric · V0.1 test build**
 
-An experimental atmospheric horror mod focused on impossible openings and spatial anomalies.
+An atmospheric horror prototype built around impossible openings, quiet spaces and spatial anomalies.
 
-## Install the test build
+## Requirements
 
-1. Use Minecraft Java 26.3 with Java 25.
-2. Install Fabric Loader 0.20.1 and Fabric API 0.167.0+26.3.
-3. Download the JAR from the latest successful Build SECOND TICK workflow run.
-4. Put the JAR in the instance's mods folder.
+- Minecraft Java 26.3
+- Java 25
+- Fabric Loader 0.20.1 or newer
+- Fabric API 0.167.0+26.3 or newer
 
-## Build
+## Install
 
-The project targets Java 25, Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.167.0+26.3, Fabric Loom 1.19-SNAPSHOT and Gradle 9.8.2.
+Download the JAR from the latest successful **Build SECOND TICK** workflow run and place it in the instance `mods` folder together with Fabric API.
 
-A build runs automatically on every push to main. Open the Actions tab, select Build SECOND TICK, and download the artifact named second-tick-0.1.0-minecraft-26.3.
+## Test world
 
-## First-version test
+Create a separate Creative world with cheats enabled. Build a solid wall at least two blocks high.
 
-Create a separate creative test world with cheats enabled. Build a solid wall at least two blocks high.
+Press **O** to open the SECOND TICK field interface.
 
-Commands:
+### Interface
+
+- Anomaly control: create or remove the slippage in the wall you are looking at.
+- Settings: enable or disable distant ambient sounds.
+- Field notes: quick test instructions.
+
+### Commands
 
 | Command | Description |
 |---|---|
-| /secondtick help | Show the command list |
-| /secondtick version | Show mod and game target |
-| /secondtick anomaly list | List implemented anomaly types |
-| /secondtick anomaly place | Turn the wall block you are looking at and the block above it into a passable two-block-high slit |
-| /secondtick anomaly place 16 | Same, with a 16-block raycast distance |
-| /secondtick anomaly remove | Remove the targeted slit blocks |
+| `/secondtick help` | Show command reference |
+| `/secondtick version` | Show version |
+| `/secondtick anomaly list` | List implemented anomaly types |
+| `/secondtick anomaly place` | Create a slippage in the targeted wall |
+| `/secondtick anomaly place 16` | Use a 16-block raycast distance |
+| `/secondtick anomaly remove` | Remove the targeted slippage |
 
-The first prototype deliberately replaces two wall blocks. Removing a slippage leaves an opening, so restore the wall manually. Use a disposable test world.
+## Slippage
 
-## Languages
+A slippage occupies two vertical wall blocks. Its central opening is passable while narrow solid side frames remain. It is designed to be walked through, rather than acting as a full one-block hole.
 
-- English (en_us)
-- Russian (ru_ru)
+The current removal command deletes the anomaly blocks but does not reconstruct the original wall material. Use a disposable test wall/world.
 
-Minecraft selects the language using the client's language setting.
+## Localization
 
-## Current V0.1 scope
+- English: `en_us`
+- Russian: `ru_ru`
 
-- Fabric mod initialization for Minecraft 26.3.
-- Registered, non-colliding slippage block with horizontal wall orientation.
-- Two-block-high anomaly placement and removal commands.
-- Placement particles and spatial sound.
-- Russian and English command/block localization.
+## Client settings
+
+Distant ambient sounds can be toggled in the SECOND TICK interface. The preference is stored in `config/second-tick-client.properties`.
+
+## Current scope
+
+Implemented in this test build:
+- Fabric initialization for Minecraft 26.3.
+- Two-block-high slippage block with a narrow passable center.
+- Wall raycast placement and targeted removal commands.
+- In-game control interface opened with O.
+- Settings page and persistent ambient-sound toggle.
+- Rare distant ambient sound events.
+- Russian and English localization.
 - GitHub Actions build artifact.
 
-This is the first playable systems prototype, not the finished story release. Dreamspaces, procedural anomaly generation, advanced portal rendering, story progression, and the Windows companion are not part of this initial build.
+The story campaign, procedural generation, alternate dimension and Windows companion are not included in this test build yet.

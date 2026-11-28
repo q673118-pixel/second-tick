@@ -3,9 +3,6 @@ package dev.secondtick.command;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import dev.secondtick.block.SlippageBlock;
-import dev.secondtick.block.entity.SlippageBlockEntity;
-import dev.secondtick.registry.ModBlocks;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -18,13 +15,21 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import qouteall.imm_ptl.core.api.PortalAPI;
+import qouteall.imm_ptl.core.portal.Portal;
+
+import java.util.List;
+import java.util.UUID;
 
 public final class SecondTickCommands {
+    private static final double PORTAL_WIDTH = 0.68;
+    private static final double PORTAL_HEIGHT = 1.88;
+    private static final String PORTAL_TAG_PREFIX = "second_tick:slippage/";
+
     private SecondTickCommands() {}
 
     public static void register() {
@@ -93,37 +98,36 @@ public final class SecondTickCommands {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle().normalize();
         BlockPos origin = player.blockPosition();
-        int radius = distance;
+
         double bestScore = Double.MAX_VALUE;
         BlockPos bestWall = null;
         Direction bestFace = null;
 
-        // Search a forward cone rather than requiring the crosshair to hit one exact block.
-        for (int x = origin.getX() - radius; x <= origin.getX() + radius; x++) {
-            for (int y = origin.getY() - radius; y <= origin.getY() + radius; y++) {
-                for (int z = origin.getZ() - radius; z <= origin.getZ() + radius; z++) {
+        // Search a forward cone so the command does not depend on hitting one exact block.
+        for (int x = origin.getX() - distance; x <= origin.getX() + distance; x++) {
+            for (int y = origin.getY() - distance; y <= origin.getY() + distance; y++) {
+                for (int z = origin.getZ() - distance; z <= origin.getZ() + distance; z++) {
                     BlockPos wall = new BlockPos(x, y, z);
                     if (!level.hasChunkAt(wall) || !level.hasChunkAt(wall.above())) continue;
-                    BlockState lowerState = level.getBlockState(wall);
-                    BlockState upperState = level.getBlockState(wall.above());
-                    if (lowerState.isAir() || upperState.isAir()
-                            || !lowerState.isSolidRender() || !upperState.isSolidRender()) continue;
+
+                    BlockState lower = level.getBlockState(wall);
+                    BlockState upper = level.getBlockState(wall.above());
+                    if (lower.isAir() || upper.isAir()
+                            || !lower.isSolidRender() || !upper.isSolidRender()) continue;
 
                     for (Direction face : Direction.Plane.HORIZONTAL) {
-                        BlockPos markerLower = wall.relative(face);
-                        BlockPos markerUpper = markerLower.above();
-                        if (!level.hasChunkAt(markerLower) || !level.hasChunkAt(markerUpper)
-                                || !level.getBlockState(markerLower).isAir()
-                                || !level.getBlockState(markerUpper).isAir()) continue;
-
-                        Vec3 target = new Vec3(wall.getX() + 0.5 + face.getStepX() * 0.5,
+                        Vec3 surfaceCenter = new Vec3(
+                                wall.getX() + 0.5 + face.getStepX() * 0.5,
                                 wall.getY() + 1.0,
-                                wall.getZ() + 0.5 + face.getStepZ() * 0.5);
-                        Vec3 delta = target.subtract(eye);
+                                wall.getZ() + 0.5 + face.getStepZ() * 0.5
+                        );
+                        Vec3 delta = surfaceCenter.subtract(eye);
                         double dist = delta.length();
                         if (dist < 1.0 || dist > distance) continue;
+
                         double alignment = delta.normalize().dot(look);
                         if (alignment < 0.45) continue;
+
                         double score = dist + (1.0 - alignment) * 5.0;
                         if (score < bestScore) {
                             bestScore = score;
@@ -140,26 +144,46 @@ public final class SecondTickCommands {
             return 0;
         }
 
-        BlockPos markerLower = bestWall.relative(bestFace);
-        BlockPos markerUpper = markerLower.above();
-        BlockState lowerMarker = ModBlocks.SLIPPAGE.defaultBlockState()
-                .setValue(SlippageBlock.FACING, bestFace)
-                .setValue(SlippageBlock.HALF, DoubleBlockHalf.LOWER);
-        BlockState upperMarker = lowerMarker.setValue(SlippageBlock.HALF, DoubleBlockHalf.UPPER);
+        Portal portal = new Portal(Portal.ENTITY_TYPE, level);
+        Vec3 destination = new Vec3(
+                bestWall.getX() + 0.5 - bestFace.getStepX() * 0.5,
+                bestWall.getY() + 1.0,
+                bestWall.getZ() + 0.5 - bestFace.getStepZ() * 0.5
+        );
 
-        // The marker occupies only the two air cells in front of the wall. The wall itself is untouched.
-        level.setBlock(markerLower, lowerMarker, 3);
-        level.setBlock(markerUpper, upperMarker, 3);
-        if (level.getBlockEntity(markerLower) instanceof SlippageBlockEntity be) {
-            be.setOriginalState(Blocks.AIR.defaultBlockState());
-        }
-        if (level.getBlockEntity(markerUpper) instanceof SlippageBlockEntity be) {
-            be.setOriginalState(Blocks.AIR.defaultBlockState());
+        double minY = bestWall.getY() + (1.0 - PORTAL_HEIGHT) * 0.5;
+        double maxY = minY + PORTAL_HEIGHT;
+        double inset = (1.0 - PORTAL_WIDTH) * 0.5;
+        AABB portalArea = bestFace.getAxis() == Direction.Axis.X
+                ? new AABB(bestWall.getX(), minY, bestWall.getZ() + inset,
+                    bestWall.getX() + 1.0, maxY, bestWall.getZ() + 1.0 - inset)
+                : new AABB(bestWall.getX() + inset, minY, bestWall.getZ(),
+                    bestWall.getX() + 1.0 - inset, maxY, bestWall.getZ() + 1.0);
+
+        // The portal is an entity on the wall surface. No world block is replaced.
+        PortalAPI.setPortalOrthodoxShape(portal, bestFace, portalArea);
+        portal.setDestinationDimension(level.dimension());
+        portal.setDestination(destination);
+        portal.setTeleportable(true);
+        portal.setIsVisible(true);
+
+        String portalTag = PORTAL_TAG_PREFIX + UUID.randomUUID();
+        portal.portalTag = portalTag;
+        Portal reverse = PortalAPI.createReversePortal(portal);
+        reverse.portalTag = portalTag;
+
+        boolean firstAdded = level.addFreshEntity(portal);
+        boolean secondAdded = level.addFreshEntity(reverse);
+        if (!firstAdded || !secondAdded) {
+            if (firstAdded) portal.discard();
+            if (secondAdded) reverse.discard();
+            source.sendFailure(Component.translatable("commands.secondtick.anomaly.portal_failed"));
+            return 0;
         }
 
         level.sendParticles(ParticleTypes.PORTAL,
                 bestWall.getX() + 0.5, bestWall.getY() + 1.0, bestWall.getZ() + 0.5,
-                24, 0.18, 0.45, 0.18, 0.02);
+                28, 0.18, 0.55, 0.18, 0.025);
         level.playSound(null, bestWall, SoundEvents.AMETHYST_BLOCK_CHIME,
                 SoundSource.AMBIENT, 0.8F, 0.55F);
         source.sendSuccess(() -> Component.translatable("commands.secondtick.anomaly.placed"), false);
@@ -171,46 +195,38 @@ public final class SecondTickCommands {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = source.getPlayerOrException();
         ServerLevel level = source.getLevel();
-        HitResult hit = player.pick(8.0, 0.0F, false);
-        BlockPos target = BlockPos.containing(hit.getLocation());
-        BlockPos marker = null;
-        double best = Double.MAX_VALUE;
 
-        // The visible frame is non-colliding, so find its marker around the wall hit by the ray.
-        for (BlockPos candidate : BlockPos.betweenClosed(target.offset(-1, -1, -1), target.offset(1, 2, 1))) {
-            if (!level.getBlockState(candidate).is(ModBlocks.SLIPPAGE)) continue;
-            double d = candidate.distToCenterSqr(player.position());
-            if (d < best) {
-                best = d;
-                marker = candidate.immutable();
-            }
-        }
-        if (marker == null) {
+        List<Portal> nearby = level.getEntitiesOfClass(
+                Portal.class, player.getBoundingBox().inflate(32.0),
+                portal -> portal.portalTag != null && portal.portalTag.startsWith(PORTAL_TAG_PREFIX)
+        );
+        Portal nearest = nearby.stream()
+                .min((a, b) -> Double.compare(
+                        a.distanceToSqr(player), b.distanceToSqr(player)))
+                .orElse(null);
+
+        if (nearest == null) {
             source.sendFailure(Component.translatable("commands.secondtick.anomaly.not_found"));
             return 0;
         }
 
-        BlockState markerState = level.getBlockState(marker);
-        BlockPos lower = markerState.hasProperty(SlippageBlock.HALF)
-                && markerState.getValue(SlippageBlock.HALF) == DoubleBlockHalf.UPPER
-                ? marker.below() : marker;
-        BlockPos upper = lower.above();
-        removeMarker(level, lower);
-        removeMarker(level, upper);
+        String tag = nearest.portalTag;
+        int removed = 0;
+        for (Portal portal : nearby) {
+            if (tag.equals(portal.portalTag)) {
+                portal.discard();
+                removed++;
+            }
+        }
 
-        level.playSound(null, lower, SoundEvents.AMETHYST_BLOCK_BREAK,
+        if (removed == 0) {
+            source.sendFailure(Component.translatable("commands.secondtick.anomaly.not_found"));
+            return 0;
+        }
+
+        level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK,
                 SoundSource.AMBIENT, 0.7F, 0.65F);
         source.sendSuccess(() -> Component.translatable("commands.secondtick.anomaly.removed"), false);
         return Command.SINGLE_SUCCESS;
-    }
-
-    private static void removeMarker(ServerLevel level, BlockPos pos) {
-        if (!level.getBlockState(pos).is(ModBlocks.SLIPPAGE)) return;
-        BlockState restore = Blocks.AIR.defaultBlockState();
-        if (level.getBlockEntity(pos) instanceof SlippageBlockEntity be) {
-            BlockState old = be.getOriginalState();
-            if (!old.isAir()) restore = old; // Compatibility with old worlds from pre-overlay builds.
-        }
-        level.setBlock(pos, restore, 3);
     }
 }

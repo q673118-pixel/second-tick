@@ -1,6 +1,5 @@
 package dev.secondtick;
 
-import dev.secondtick.command.AnomalyTraversal;
 import dev.secondtick.command.SecondTickCommands;
 import dev.secondtick.registry.ModBlockEntities;
 import dev.secondtick.registry.ModBlocks;
@@ -19,10 +18,10 @@ public final class SecondTick implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // Keep legacy block registrations so existing test worlds can still read old marker blocks.
         ModBlocks.initialize();
         ModBlockEntities.initialize();
         SecondTickCommands.register();
-        AnomalyTraversal.register();
-        LOGGER.info("SECOND TICK V0.1 initialized for Minecraft 26.3");
+        LOGGER.info("SECOND TICK V0.1 initialized for Minecraft 26.3 with Immersive Portals Reborn");
     }
 }

@@ -10,13 +10,14 @@ base {
 }
 
 repositories {
-    // Loom provides the Minecraft and Fabric repositories.
+    maven { url = "https://www.cursemaven.com" }
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    modImplementation "curse.maven:immersive-portals-reborn-unofficial-fork-1721833:9542296"
 }
 
 loom {
@@ -31,10 +32,10 @@ loom {
 }
 
 processResources {
-    inputs.property "version", project.version
+    inputs.property "version", project.mod_version
 
     filesMatching("fabric.mod.json") {
-        expand "version": project.version
+        expand "version": version
     }
 }
 

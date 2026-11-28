@@ -10,10 +10,11 @@ An atmospheric horror prototype built around impossible openings, quiet spaces a
 - Java 25
 - Fabric Loader 0.20.1 or newer
 - Fabric API 0.167.0+26.3 or newer
+- Immersive Portals Reborn 7.0.18 or newer (Fabric, Minecraft 26.3)
 
 ## Install
 
-Download the JAR from the latest successful **Build SECOND TICK** workflow run and place it in the instance `mods` folder together with Fabric API.
+Install Fabric API and Immersive Portals Reborn in the instance `mods` folder. Download the SECOND TICK JAR from the latest successful **Build SECOND TICK** workflow run and place it in the same folder.
 
 ## Test world
 
@@ -23,7 +24,7 @@ Press **O** to open the SECOND TICK field interface.
 
 ### Interface
 
-- Anomaly control: create or remove the slippage in the wall you are looking at.
+- Anomaly control: create or remove a narrow portal opening on a nearby wall.
 - Settings: enable or disable distant ambient sounds.
 - Field notes: quick test instructions.
 
@@ -35,16 +36,16 @@ Press **O** to open the SECOND TICK field interface.
 | `/secondtick version` | Show version |
 | `/secondtick debug` | Show the block targeted by your crosshair |
 | `/secondtick anomaly list` | List implemented anomaly types |
-| `/secondtick anomaly place` | Create a slippage in the targeted wall |
-| `/secondtick anomaly place 16` | Use a 16-block raycast distance |
-| `/secondtick anomaly spawn slippage` | Explicitly spawn the slippage anomaly |
-| `/secondtick anomaly remove` | Remove the targeted slippage |
+| `/secondtick anomaly place` | Find a nearby wall in the direction you are looking and create a portal |
+| `/secondtick anomaly place 16` | Search up to 16 blocks away |
+| `/secondtick anomaly spawn slippage` | Create the slippage portal |
+| `/secondtick anomaly remove` | Remove the nearest SECOND TICK portal pair |
 
-## Slippage
+## Slippage portal
 
-A slippage occupies two vertical wall blocks. Its central opening is passable while narrow solid side frames remain. It is designed to be walked through, rather than acting as a full one-block hole.
+The slippage is now a native Immersive Portals portal pair, not a custom block replacing the wall. The opening is 0.68 blocks wide and 1.88 blocks high. The original wall blocks remain in the world; the portal engine handles the view and crossing.
 
-Each slippage block stores the original block state, so removal restores the exact block material and its properties. This data is saved with the world.
+This first integration links the two sides of the same wall in the current dimension. Separate hidden-space dimensions and story progression are not implemented yet.
 
 ## Localization
 
@@ -59,15 +60,14 @@ Distant ambient sounds can be toggled in the SECOND TICK interface. The preferen
 
 Implemented in this test build:
 - Fabric initialization for Minecraft 26.3.
-- Two-block-high slippage block with a narrow passable center.
-- Wall raycast placement and targeted removal commands.
-- Persistent original-block storage and wall restoration when a slippage is removed.
-- Explicit `spawn slippage` command.
-- Debug command for crosshair target inspection.
+- Immersive Portals Reborn 7.0.18 integration.
+- Native two-way portal pair for the slippage anomaly.
+- Automatic nearby wall search in the direction of the player's view.
+- Portal removal by command.
 - In-game control interface opened with O.
 - Settings page and persistent ambient-sound toggle.
 - Rare distant ambient sound events.
 - Russian and English localization.
 - GitHub Actions build artifact.
 
-The story campaign, procedural generation, alternate dimension and Windows companion are not included in this test build yet.
+The story campaign, separate hidden-space dimension, procedural generation and Windows companion are not included in this test build yet.

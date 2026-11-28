@@ -26,8 +26,8 @@ import java.util.List;
 import java.util.UUID;
 
 public final class SecondTickCommands {
-    private static final double PORTAL_WIDTH = 0.68;
-    private static final double PORTAL_HEIGHT = 1.88;
+    private static final double PORTAL_WIDTH = 0.125;
+    private static final double PORTAL_HEIGHT = 2.0;
     private static final String PORTAL_TAG_PREFIX = "second_tick:slippage/";
 
     private SecondTickCommands() {}
@@ -146,12 +146,12 @@ public final class SecondTickCommands {
 
         Portal portal = new Portal(Portal.ENTITY_TYPE, level);
         Vec3 destination = new Vec3(
-                bestWall.getX() + 0.5 - bestFace.getStepX() * 0.5,
+                bestWall.getX() + 0.5 - bestFace.getStepX() * 0.65,
                 bestWall.getY() + 1.0,
-                bestWall.getZ() + 0.5 - bestFace.getStepZ() * 0.5
+                bestWall.getZ() + 0.5 - bestFace.getStepZ() * 0.65
         );
 
-        double minY = bestWall.getY() + (1.0 - PORTAL_HEIGHT) * 0.5;
+        double minY = bestWall.getY();
         double maxY = minY + PORTAL_HEIGHT;
         double inset = (1.0 - PORTAL_WIDTH) * 0.5;
         AABB portalArea = bestFace.getAxis() == Direction.Axis.X
@@ -162,6 +162,9 @@ public final class SecondTickCommands {
 
         // The portal is an entity on the wall surface. No world block is replaced.
         PortalAPI.setPortalOrthodoxShape(portal, bestFace, portalArea);
+        // Keep the portal plane 3 mm outside the block face to prevent z-fighting.
+        portal.setOriginPos(portal.getOriginPos().add(
+                bestFace.getStepX() * 0.003, bestFace.getStepY() * 0.003, bestFace.getStepZ() * 0.003));
         portal.setDestinationDimension(level.dimension());
         portal.setDestination(destination);
         portal.setTeleportable(true);

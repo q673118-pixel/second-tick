@@ -89,8 +89,8 @@ public final class SecondTickCommands {
         BlockState upperState = level.getBlockState(upper);
 
         if (lowerState.isAir() || upperState.isAir()
-                || !lowerState.isSolidRender(level, lower)
-                || !upperState.isSolidRender(level, upper)) {
+                || !lowerState.isSolidRender()
+                || !upperState.isSolidRender()) {
             source.sendFailure(Component.translatable("commands.secondtick.anomaly.invalid_surface"));
             return 0;
         }

@@ -24,7 +24,7 @@ public final class SecondTickClient implements ClientModInitializer {
         ClientPreferences.load();
         openPanel = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.second_tick.open_panel",
-                InputConstants.Type.KEYSYM,
+                InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_O,
                 CATEGORY
         ));

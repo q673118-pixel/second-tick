@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import org.lwjgl.glfw.GLFW;
 
 public final class SecondTickClient implements ClientModInitializer {
     private static final KeyMapping.Category CATEGORY =
@@ -31,7 +32,7 @@ public final class SecondTickClient implements ClientModInitializer {
         openPanel = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.second_tick.open_panel",
                 InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_O,
+                GLFW.GLFW_KEY_RIGHT_BRACKET,
                 CATEGORY
         ));
 

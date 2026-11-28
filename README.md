@@ -44,7 +44,7 @@ Press **O** to open the SECOND TICK field interface.
 
 A slippage occupies two vertical wall blocks. Its central opening is passable while narrow solid side frames remain. It is designed to be walked through, rather than acting as a full one-block hole.
 
-The current removal command deletes the anomaly blocks but does not reconstruct the original wall material. Use a disposable test wall/world.
+Each slippage block stores the original block state, so removal restores the exact block material and its properties. This data is saved with the world.
 
 ## Localization
 
@@ -61,6 +61,7 @@ Implemented in this test build:
 - Fabric initialization for Minecraft 26.3.
 - Two-block-high slippage block with a narrow passable center.
 - Wall raycast placement and targeted removal commands.
+- Persistent original-block storage and wall restoration when a slippage is removed.
 - Explicit `spawn slippage` command.
 - Debug command for crosshair target inspection.
 - In-game control interface opened with O.

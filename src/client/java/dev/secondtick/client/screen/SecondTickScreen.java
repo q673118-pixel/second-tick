@@ -29,11 +29,11 @@ public final class SecondTickScreen extends Screen {
 
         if (page == Page.HOME) {
             addButton(left, y, buttonWidth, "screen.second_tick.anomalies",
-                    () -> this.minecraft.setScreen(new SecondTickScreen(Page.ANOMALIES)));
+                    () -> this.minecraft.gui.setScreen(new SecondTickScreen(Page.ANOMALIES)));
             addButton(left, y + 27, buttonWidth, "screen.second_tick.settings",
-                    () -> this.minecraft.setScreen(new SecondTickScreen(Page.SETTINGS)));
+                    () -> this.minecraft.gui.setScreen(new SecondTickScreen(Page.SETTINGS)));
             addButton(left, y + 54, buttonWidth, "screen.second_tick.notes",
-                    () -> this.minecraft.setScreen(new SecondTickScreen(Page.NOTES)));
+                    () -> this.minecraft.gui.setScreen(new SecondTickScreen(Page.NOTES)));
             addButton(left, y + 81, buttonWidth, "screen.second_tick.close",
                     this::onClose);
         } else if (page == Page.ANOMALIES) {
@@ -46,7 +46,7 @@ public final class SecondTickScreen extends Screen {
             addButton(left, y + 81, buttonWidth, "screen.second_tick.help",
                     () -> runCommand("secondtick help"));
             addButton(left, y + 108, buttonWidth, "screen.second_tick.back",
-                    () -> this.minecraft.setScreen(new SecondTickScreen(Page.HOME)));
+                    () -> this.minecraft.gui.setScreen(new SecondTickScreen(Page.HOME)));
         } else if (page == Page.SETTINGS) {
             addButton(left, y, buttonWidth,
                     ClientPreferences.ambienceEnabled
@@ -55,13 +55,13 @@ public final class SecondTickScreen extends Screen {
                     () -> {
                         ClientPreferences.ambienceEnabled = !ClientPreferences.ambienceEnabled;
                         ClientPreferences.save();
-                        this.minecraft.setScreen(new SecondTickScreen(Page.SETTINGS));
+                        this.minecraft.gui.setScreen(new SecondTickScreen(Page.SETTINGS));
                     });
             addButton(left, y + 27, buttonWidth, "screen.second_tick.back",
-                    () -> this.minecraft.setScreen(new SecondTickScreen(Page.HOME)));
+                    () -> this.minecraft.gui.setScreen(new SecondTickScreen(Page.HOME)));
         } else {
             addButton(left, y + 81, buttonWidth, "screen.second_tick.back",
-                    () -> this.minecraft.setScreen(new SecondTickScreen(Page.HOME)));
+                    () -> this.minecraft.gui.setScreen(new SecondTickScreen(Page.HOME)));
         }
     }
 
@@ -74,7 +74,7 @@ public final class SecondTickScreen extends Screen {
     private void runCommand(String command) {
         if (this.minecraft.player != null && this.minecraft.player.connection != null) {
             this.minecraft.player.connection.sendCommand(command);
-            this.minecraft.setScreen(null);
+            this.minecraft.gui.setScreen(null);
         }
     }
 
@@ -119,7 +119,7 @@ public final class SecondTickScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(null);
+        this.minecraft.gui.setScreen(null);
     }
 
     @Override

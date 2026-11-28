@@ -32,7 +32,7 @@ public final class SecondTickClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openPanel.consumeClick()) {
                 if (client.player != null) {
-                    client.setScreen(new SecondTickScreen());
+                    client.gui.setScreen(new SecondTickScreen());
                 }
             }
             tickAmbience(client);

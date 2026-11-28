@@ -20,54 +20,42 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.HitResult;
 
 public final class SecondTickCommands {
-    private SecondTickCommands() {
-    }
+    private SecondTickCommands() {}
 
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 dispatcher.register(Commands.literal("secondtick")
-                        .then(Commands.literal("help")
-                                .executes(context -> help(context.getSource())))
-                        .then(Commands.literal("version")
-                                .executes(context -> {
+                        .then(Commands.literal("help").executes(context -> help(context.getSource())))
+                        .then(Commands.literal("version").executes(context -> {
+                            context.getSource().sendSuccess(
+                                    () -> Component.translatable("commands.secondtick.version"), false);
+                            return Command.SINGLE_SUCCESS;
+                        }))
+                        .then(Commands.literal("debug").executes(SecondTickCommands::debug))
+                        .then(Commands.literal("anomaly")
+                                .then(Commands.literal("list").executes(context -> {
                                     context.getSource().sendSuccess(
-                                            () -> Component.translatable("commands.secondtick.version"),
-                                            false
-                                    );
+                                            () -> Component.translatable("commands.secondtick.anomaly.list"), false);
                                     return Command.SINGLE_SUCCESS;
                                 }))
-                        .then(Commands.literal("debug")
-                                .executes(SecondTickCommands::debug))
-                        .then(Commands.literal("anomaly")
-                                .then(Commands.literal("list")
-                                        .executes(context -> {
-                                            context.getSource().sendSuccess(
-                                                    () -> Component.translatable("commands.secondtick.anomaly.list"),
-                                                    false
-                                            );
-                                            return Command.SINGLE_SUCCESS;
-                                        }))
                                 .then(Commands.literal("place")
                                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                         .executes(context -> place(context, 8))
                                         .then(Commands.argument("distance", IntegerArgumentType.integer(2, 32))
-                                                .executes(context -> place(
-                                                        context,
-                                                        IntegerArgumentType.getInteger(context, "distance")
-                                                ))))
+                                                .executes(context -> place(context,
+                                                        IntegerArgumentType.getInteger(context, "distance")))))
                                 .then(Commands.literal("spawn")
                                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                         .then(Commands.literal("slippage")
                                                 .executes(context -> place(context, 8))
                                                 .then(Commands.argument("distance", IntegerArgumentType.integer(2, 32))
-                                                        .executes(context -> place(
-                                                                context,
-                                                                IntegerArgumentType.getInteger(context, "distance")
-                                                        )))))
+                                                        .executes(context -> place(context,
+                                                                IntegerArgumentType.getInteger(context, "distance"))))))
                                 .then(Commands.literal("remove")
                                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                         .executes(SecondTickCommands::remove)))
@@ -85,19 +73,15 @@ public final class SecondTickCommands {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = source.getPlayerOrException();
         HitResult hit = player.pick(16.0, 0.0F, false);
-
-        if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) {
+        if (hit.getType() != HitResult.Type.BLOCK) {
             source.sendFailure(Component.translatable("commands.secondtick.debug.no_target"));
             return 0;
         }
-
-        BlockPos pos = blockHit.getBlockPos();
+        BlockPos pos = BlockPos.containing(hit.getLocation());
         BlockState state = source.getLevel().getBlockState(pos);
         String blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
         source.sendSuccess(() -> Component.translatable(
-                "commands.secondtick.debug.result",
-                blockId, pos.getX(), pos.getY(), pos.getZ()
-        ), false);
+                "commands.secondtick.debug.result", blockId, pos.getX(), pos.getY(), pos.getZ()), false);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -106,53 +90,78 @@ public final class SecondTickCommands {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = source.getPlayerOrException();
         ServerLevel level = source.getLevel();
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle().normalize();
+        BlockPos origin = player.blockPosition();
+        int radius = distance;
+        double bestScore = Double.MAX_VALUE;
+        BlockPos bestWall = null;
+        Direction bestFace = null;
 
-        HitResult hit = player.pick(distance, 0.0F, false);
-        if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) {
+        // Search a forward cone rather than requiring the crosshair to hit one exact block.
+        for (int x = origin.getX() - radius; x <= origin.getX() + radius; x++) {
+            for (int y = origin.getY() - radius; y <= origin.getY() + radius; y++) {
+                for (int z = origin.getZ() - radius; z <= origin.getZ() + radius; z++) {
+                    BlockPos wall = new BlockPos(x, y, z);
+                    if (!level.hasChunkAt(wall) || !level.hasChunkAt(wall.above())) continue;
+                    BlockState lowerState = level.getBlockState(wall);
+                    BlockState upperState = level.getBlockState(wall.above());
+                    if (lowerState.isAir() || upperState.isAir()
+                            || !lowerState.isSolidRender() || !upperState.isSolidRender()) continue;
+
+                    for (Direction face : Direction.Plane.HORIZONTAL) {
+                        BlockPos markerLower = wall.relative(face);
+                        BlockPos markerUpper = markerLower.above();
+                        if (!level.hasChunkAt(markerLower) || !level.hasChunkAt(markerUpper)
+                                || !level.getBlockState(markerLower).isAir()
+                                || !level.getBlockState(markerUpper).isAir()) continue;
+
+                        Vec3 target = new Vec3(wall.getX() + 0.5 + face.getStepX() * 0.5,
+                                wall.getY() + 1.0,
+                                wall.getZ() + 0.5 + face.getStepZ() * 0.5);
+                        Vec3 delta = target.subtract(eye);
+                        double dist = delta.length();
+                        if (dist < 1.0 || dist > distance) continue;
+                        double alignment = delta.normalize().dot(look);
+                        if (alignment < 0.45) continue;
+                        double score = dist + (1.0 - alignment) * 5.0;
+                        if (score < bestScore) {
+                            bestScore = score;
+                            bestWall = wall;
+                            bestFace = face;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (bestWall == null || bestFace == null) {
             source.sendFailure(Component.translatable("commands.secondtick.anomaly.no_surface"));
             return 0;
         }
 
-        Direction face = blockHit.getDirection();
-        if (face.getAxis() == Direction.Axis.Y) {
-            source.sendFailure(Component.translatable("commands.secondtick.anomaly.vertical_surface"));
-            return 0;
+        BlockPos markerLower = bestWall.relative(bestFace);
+        BlockPos markerUpper = markerLower.above();
+        BlockState lowerMarker = ModBlocks.SLIPPAGE.defaultBlockState()
+                .setValue(SlippageBlock.FACING, bestFace)
+                .setValue(SlippageBlock.HALF, DoubleBlockHalf.LOWER);
+        BlockState upperMarker = lowerMarker.setValue(SlippageBlock.HALF, DoubleBlockHalf.UPPER);
+
+        // The marker occupies only the two air cells in front of the wall. The wall itself is untouched.
+        level.setBlock(markerLower, lowerMarker, 3);
+        level.setBlock(markerUpper, upperMarker, 3);
+        if (level.getBlockEntity(markerLower) instanceof SlippageBlockEntity be) {
+            be.setOriginalState(Blocks.AIR.defaultBlockState());
         }
-
-        BlockPos lower = blockHit.getBlockPos();
-        BlockPos upper = lower.above();
-        BlockState lowerState = level.getBlockState(lower);
-        BlockState upperState = level.getBlockState(upper);
-
-        if (lowerState.isAir() || upperState.isAir()
-                || !lowerState.isSolidRender()
-                || !upperState.isSolidRender()) {
-            source.sendFailure(Component.translatable("commands.secondtick.anomaly.invalid_surface"));
-            return 0;
-        }
-
-        Direction.Axis axis = face.getAxis() == Direction.Axis.X
-                ? Direction.Axis.X
-                : Direction.Axis.Z;
-        BlockState slippage = ModBlocks.SLIPPAGE.defaultBlockState()
-                .setValue(SlippageBlock.AXIS, axis);
-
-        level.setBlock(lower, slippage, 3);
-        level.setBlock(upper, slippage, 3);
-
-        if (level.getBlockEntity(lower) instanceof SlippageBlockEntity lowerEntity) {
-            lowerEntity.setOriginalState(lowerState);
-        }
-        if (level.getBlockEntity(upper) instanceof SlippageBlockEntity upperEntity) {
-            upperEntity.setOriginalState(upperState);
+        if (level.getBlockEntity(markerUpper) instanceof SlippageBlockEntity be) {
+            be.setOriginalState(Blocks.AIR.defaultBlockState());
         }
 
         level.sendParticles(ParticleTypes.PORTAL,
-                lower.getX() + 0.5, lower.getY() + 1.0, lower.getZ() + 0.5,
+                bestWall.getX() + 0.5, bestWall.getY() + 1.0, bestWall.getZ() + 0.5,
                 24, 0.18, 0.45, 0.18, 0.02);
-        level.playSound(null, lower, SoundEvents.AMETHYST_BLOCK_CHIME,
+        level.playSound(null, bestWall, SoundEvents.AMETHYST_BLOCK_CHIME,
                 SoundSource.AMBIENT, 0.8F, 0.55F);
-
         source.sendSuccess(() -> Component.translatable("commands.secondtick.anomaly.placed"), false);
         return Command.SINGLE_SUCCESS;
     }
@@ -162,29 +171,32 @@ public final class SecondTickCommands {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = source.getPlayerOrException();
         ServerLevel level = source.getLevel();
-
         HitResult hit = player.pick(8.0, 0.0F, false);
-        if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) {
-            source.sendFailure(Component.translatable("commands.secondtick.anomaly.no_target"));
-            return 0;
-        }
+        BlockPos target = BlockPos.containing(hit.getLocation());
+        BlockPos marker = null;
+        double best = Double.MAX_VALUE;
 
-        BlockPos hitPos = blockHit.getBlockPos();
-        if (!level.getBlockState(hitPos).is(ModBlocks.SLIPPAGE)) {
+        // The visible frame is non-colliding, so find its marker around the wall hit by the ray.
+        for (BlockPos candidate : BlockPos.betweenClosed(target.offset(-1, -1, -1), target.offset(1, 2, 1))) {
+            if (!level.getBlockState(candidate).is(ModBlocks.SLIPPAGE)) continue;
+            double d = candidate.distToCenterSqr(player.position());
+            if (d < best) {
+                best = d;
+                marker = candidate.immutable();
+            }
+        }
+        if (marker == null) {
             source.sendFailure(Component.translatable("commands.secondtick.anomaly.not_found"));
             return 0;
         }
 
-        BlockPos lower = hitPos;
-        if (level.getBlockState(hitPos.below()).is(ModBlocks.SLIPPAGE)) {
-            lower = hitPos.below();
-        }
+        BlockState markerState = level.getBlockState(marker);
+        BlockPos lower = markerState.hasProperty(SlippageBlock.HALF)
+                && markerState.getValue(SlippageBlock.HALF) == DoubleBlockHalf.UPPER
+                ? marker.below() : marker;
         BlockPos upper = lower.above();
-
-        restoreOriginal(level, lower);
-        if (level.getBlockState(upper).is(ModBlocks.SLIPPAGE)) {
-            restoreOriginal(level, upper);
-        }
+        removeMarker(level, lower);
+        removeMarker(level, upper);
 
         level.playSound(null, lower, SoundEvents.AMETHYST_BLOCK_BREAK,
                 SoundSource.AMBIENT, 0.7F, 0.65F);
@@ -192,11 +204,13 @@ public final class SecondTickCommands {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static void restoreOriginal(ServerLevel level, BlockPos pos) {
-        BlockState restored = Blocks.AIR.defaultBlockState();
-        if (level.getBlockEntity(pos) instanceof SlippageBlockEntity entity) {
-            restored = entity.getOriginalState();
+    private static void removeMarker(ServerLevel level, BlockPos pos) {
+        if (!level.getBlockState(pos).is(ModBlocks.SLIPPAGE)) return;
+        BlockState restore = Blocks.AIR.defaultBlockState();
+        if (level.getBlockEntity(pos) instanceof SlippageBlockEntity be) {
+            BlockState old = be.getOriginalState();
+            if (!old.isAir()) restore = old; // Compatibility with old worlds from pre-overlay builds.
         }
-        level.setBlock(pos, restored, 3);
+        level.setBlock(pos, restore, 3);
     }
 }

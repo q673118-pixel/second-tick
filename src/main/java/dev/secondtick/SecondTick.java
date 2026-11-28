@@ -1,5 +1,6 @@
 package dev.secondtick;
 
+import dev.secondtick.command.AnomalyTraversal;
 import dev.secondtick.command.SecondTickCommands;
 import dev.secondtick.registry.ModBlockEntities;
 import dev.secondtick.registry.ModBlocks;
@@ -21,6 +22,7 @@ public final class SecondTick implements ModInitializer {
         ModBlocks.initialize();
         ModBlockEntities.initialize();
         SecondTickCommands.register();
+        AnomalyTraversal.register();
         LOGGER.info("SECOND TICK V0.1 initialized for Minecraft 26.3");
     }
 }
